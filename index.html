@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>YouTube サムネイル取得ツール</title>
+  <title>candl-thumbnail-v2</title>
   <style>
     body {
       font-family: sans-serif;
@@ -53,12 +53,12 @@
 </head>
 <body>
 
-  <h2>YouTube サムネイル取得</h2>
+  <h2>candl-thumbnail-v2</h2>
   <input type="text" id="urlInput" placeholder="YouTubeのURLを貼り付けてください">
 
   <div id="resultBox" class="result-box">
-    <div class="info">動画ID: <span id="videoIdText"></span></div>
-    <div class="info">サムネイルURL: <a id="thumbLink" href="#" target="_blank" rel="noopener"></a></div>
+    <div class="info">ID: <span id="videoIdText"></span></div>
+    <div class="info">URL: <a id="thumbLink" href="#" target="_blank" rel="noopener"></a></div>
     <img id="thumbImg" src="" alt="YouTube Thumbnail">
     <p id="fallbackNote" class="note" style="display:none;">
       ※この動画にはmaxresdefault（1280×720）が存在しないため、hqdefault（480×360）に自動で切り替えました。
