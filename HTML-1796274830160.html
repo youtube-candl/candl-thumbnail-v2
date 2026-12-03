@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YouTube サムネイル取得ツール</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      max-width: 640px;
+      margin: 40px auto;
+      padding: 0 20px;
+      color: #333;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      box-sizing: border-box;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      margin-bottom: 16px;
+    }
+    .result-box {
+      display: none;
+      background: #f9f9f9;
+      padding: 16px;
+      border-radius: 8px;
+      border: 1px solid #eee;
+    }
+    .info {
+      margin-bottom: 12px;
+      font-size: 14px;
+      word-break: break-all;
+    }
+    .info span {
+      font-weight: bold;
+      color: #d00;
+    }
+    img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 6px;
+      display: block;
+      margin-top: 8px;
+    }
+    .note {
+      font-size: 12px;
+      color: #666;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>YouTube サムネイル取得</h2>
+  <input type="text" id="urlInput" placeholder="YouTubeのURLを貼り付けてください">
+
+  <div id="resultBox" class="result-box">
+    <div class="info">動画ID: <span id="videoIdText"></span></div>
+    <div class="info">サムネイルURL: <a id="thumbLink" href="#" target="_blank" rel="noopener"></a></div>
+    <img id="thumbImg" src="" alt="YouTube Thumbnail">
+    <p id="fallbackNote" class="note" style="display:none;">
+      ※この動画にはmaxresdefault（1280×720）が存在しないため、hqdefault（480×360）に自動で切り替えました。
+    </p>
+  </div>
+
+  <script>
+    const urlInput = document.getElementById('urlInput');
+    const resultBox = document.getElementById('resultBox');
+    const videoIdText = document.getElementById('videoIdText');
+    const thumbLink = document.getElementById('thumbLink');
+    const thumbImg = document.getElementById('thumbImg');
+    const fallbackNote = document.getElementById('fallbackNote');
+
+    // 動画ID抽出関数
+    function extractYouTubeVideoId(url) {
+      if (!url) return null;
+      const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts|live)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
+      const match = url.match(regExp);
+      return match ? match[1] : null;
+    }
+
+    // 入力イベント監視
+    urlInput.addEventListener('input', () => {
+      const videoId = extractYouTubeVideoId(urlInput.value.trim());
+
+      if (!videoId) {
+        resultBox.style.display = 'none';
+        return;
+      }
+
+      const maxresUrl = "https://i.ytimg.com/vi_webp/" + videoId + "/maxresdefault.webp";
+      
+      fallbackNote.style.display = 'none';
+      videoIdText.textContent = videoId;
+      thumbLink.href = maxresUrl;
+      thumbLink.textContent = maxresUrl;
+      thumbImg.src = maxresUrl;
+      resultBox.style.display = 'block';
+    });
+
+    // maxresdefaultが存在しない動画用の自動フォールバック処理
+    thumbImg.addEventListener('load', function() {
+      // YouTubeはmaxresdefaultが無い場合、横幅120pxのグレー画像を返す仕様がある
+      if (this.naturalWidth === 120) {
+        const videoId = videoIdText.textContent;
+        const hqUrl = `https://ytimg.com/{videoId}/hqdefault.jpg`;
+        this.src = hqUrl;
+        thumbLink.href = hqUrl;
+        thumbLink.textContent = hqUrl;
+        fallbackNote.style.display = 'block';
+      }
+    });
+  </script>
+
+</body>
+</html>
